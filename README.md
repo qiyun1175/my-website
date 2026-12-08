@@ -1,3 +1,2 @@
-# template-website
+# my-website
 
-This is a template website

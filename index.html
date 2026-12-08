@@ -3,40 +3,199 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello World</title>
-  <link rel="stylesheet" href="style.css">
+  <title></title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #fff;
+      font-family: Calibri, Arial, sans-serif;
+    }
+
+    #artwork-layer {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      transform: translateY(0);
+      transition: transform 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #artwork-layer.is-moving {
+      transform: translateY(-100%);
+    }
+
+    #artwork-layer img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    #showcase-image {
+      z-index: 0;
+      transition: opacity 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #artwork-layer.is-moving #showcase-image {
+      opacity: 0;
+    }
+
+    #artwork-overlay {
+      z-index: 1;
+    }
+
+    #moving-image {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transition: transform 2.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #moving-image.is-moving {
+      transform: translate(12vw, 20vh);
+    }
+
+    #delayed-images {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      visibility: hidden;
+    }
+
+    #delayed-images.is-visible {
+      visibility: visible;
+    }
+
+    #delayed-images img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #delayed-images img.is-dragging {
+      cursor: grabbing;
+    }
+
+    #start-button {
+      position: fixed;
+      z-index: 2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: #fff;
+      mix-blend-mode: multiply;
+      cursor: pointer;
+    }
+
+    #start-button img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: invert(1);
+    }
+
+    #start-button.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 500ms ease;
+    }
+  </style>
 </head>
 <body>
-
-<<<<<<< HEAD
-  <h1>hhhhhhhh</h1>
-  <label class="theme-switch">
-    <input type="checkbox" id="theme-toggle" aria-label="Toggle dark mode">
-    <span class="theme-switch-track"></span>
-  </label>
-
-  <main>
-    <div class="image-stage">
-      <img id="display-image" src="images/__tut_023882.jpg" alt="Describe your image here">
-    </div>
-  </main>
-
-  <div class="bottom-layer">
-    <span id="yes-text" class="yes-text" hidden>yes</span>
-    <img id="dcjs-image" src="images/dcjs.png" alt="DCJS">
-    <img id="reward-gif" src="images/赶紧给我过来上工家主大人-七濑.gif" alt="Reward GIF" hidden>
-    <button id="back-button" type="button" class="back-button">back</button>
+  <div id="artwork-layer">
+    <img
+      id="showcase-image"
+      src="20261208_065827054_iOS 1.png"
+      alt="20261208_065827054_iOS 1"
+    >
+    <img
+      id="artwork-overlay"
+      src="20261208_081323852_iOS.png"
+      alt=""
+    >
   </div>
-=======
-  <h1>Robbert Pattison Fan Website </h1>
+  <img
+    id="moving-image"
+    src="20261208_084004868_iOS.png"
+    alt=""
+  >
+  <div id="delayed-images">
+    <img src="20261208_085152858_iOS.png" alt="" draggable="false">
+    <img src="20261208_085017147_iOS.png" alt="" draggable="false">
+  </div>
+  <button id="start-button" type="button" aria-label="Start">
+    <img src="20261208_081401318_iOS.png" alt="Start">
+  </button>
 
-  <main>
-    <img src="images/RPForever.jpg" alt="Describe your image here">
-  </main>
+  <script>
+    const startButton = document.querySelector("#start-button");
+    const artworkLayer = document.querySelector("#artwork-layer");
+    const movingImage = document.querySelector("#moving-image");
+    const delayedImages = document.querySelector("#delayed-images");
 
-  <h2> I love him in Dune, The Batman and Twilight</h2>
->>>>>>> 0bb4d19638b3c7e5477f65d3c4c4d181873203b0
+    delayedImages.querySelectorAll("img").forEach((image) => {
+      let offsetX = 0;
+      let offsetY = 0;
+      let startX = 0;
+      let startY = 0;
 
-  <script src="script.js"></script>
+      image.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+
+        event.preventDefault();
+        startX = event.clientX - offsetX;
+        startY = event.clientY - offsetY;
+        image.setPointerCapture(event.pointerId);
+        image.classList.add("is-dragging");
+      });
+
+      image.addEventListener("pointermove", (event) => {
+        if (!image.hasPointerCapture(event.pointerId)) return;
+
+        offsetX = event.clientX - startX;
+        offsetY = event.clientY - startY;
+        image.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+      });
+
+      const endDragging = (event) => {
+        if (image.hasPointerCapture(event.pointerId)) {
+          image.releasePointerCapture(event.pointerId);
+        }
+        image.classList.remove("is-dragging");
+      };
+
+      image.addEventListener("pointerup", endDragging);
+      image.addEventListener("pointercancel", endDragging);
+    });
+
+    movingImage.addEventListener("transitionend", (event) => {
+      if (event.propertyName === "transform") {
+        window.setTimeout(() => {
+          delayedImages.classList.add("is-visible");
+        }, 1000);
+      }
+    });
+
+    startButton.addEventListener("click", () => {
+      startButton.classList.add("is-hidden");
+      artworkLayer.classList.add("is-moving");
+      movingImage.classList.add("is-moving");
+    });
+  </script>
 </body>
 </html>
